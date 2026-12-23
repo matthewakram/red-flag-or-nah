@@ -4,12 +4,11 @@ import { cleanScenarios, CATEGORIES, chooseScenario, scenarioId, scoreRound, new
 const raw = JSON.parse(fs.readFileSync(new URL('../scenarios.json', import.meta.url)));
 raw.forEach((s, i) => {
   assert(s.text?.trim() && s.text.length <= 180, `#${i + 1}: text missing or over 180 characters: ${s.text}`);
-  assert(CATEGORIES[s.cat], `#${i + 1}: unknown cat "${s.cat}"`); assert([1, 2, 3].includes(s.heat), `#${i + 1}: heat must be 1, 2 or 3`);
-});
+  assert(CATEGORIES[s.cat], `#${i + 1}: unknown cat "${s.cat}"`);});
 assert.equal(cleanScenarios(raw).length, raw.length, 'duplicate scenario text');
 assert.equal(new Set(raw.map(scenarioId)).size, raw.length, 'id collision');
-// 12 rounds never repeat, respect heat
-const used = []; for (let i = 0; i < 12; i++) { const q = chooseScenario(raw, { heat: 1, usedNow: used }); assert.equal(q.heat, 1); assert(!used.includes(scenarioId(q))); used.push(scenarioId(q)); }
+// 12 rounds never repeat
+const used = []; for (let i = 0; i < 12; i++) { const q = chooseScenario(raw, { usedNow: used });assert(!used.includes(scenarioId(q))); used.push(scenarioId(q)); }
 assert(chooseScenario(raw, { seen: raw.map(scenarioId) }), 'still deals when everything has been seen');
 // scoring
 const st = { a: newStats('A'), b: newStats('B'), c: newStats('C') }, pairs = {};
@@ -26,4 +25,4 @@ const aw = Object.fromEntries(awards(st, pairs).map(x => [x.id, x.who]));
 assert.deepEqual(aw, { mind: ['a'], same: ['a', 'b'], menace: ['a', 'b'], green: ['c'], hater: ['a'], contra: ['c'] });
 assert.equal(standings(st)[0].pid, 'a'); assert.match(verdict(ans, () => 'C', 'x'), /C/);
 const by = f => Object.entries(Object.groupBy(raw, f)).map(([k, v]) => `${k} ${v.length}`).join(', ');
-console.log(`OK: ${raw.length} scenarios. ${by(s => s.cat)}. Heat: ${by(s => s.heat)}`);
+console.log(`OK: ${raw.length} scenarios. ${by(s => s.cat)}`);

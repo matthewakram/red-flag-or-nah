@@ -1,7 +1,7 @@
 import { Engine, ROUND_OPTIONS } from './engine.js';
 import { rid } from './net.js';
 import { flag, mark, face, randomFace, esc } from './art.js';
-import { HEAT, CATEGORIES, hash, scenarioId, standings, agreePct, verdict, awards } from './logic.js';
+import { CATEGORIES, hash, scenarioId, standings, agreePct, verdict, awards } from './logic.js';
 
 const $ = (q, r = document) => r.querySelector(q), $$ = (q, r = document) => [...r.querySelectorAll(q)];
 const app = $('#app'), store = localStorage;
@@ -106,19 +106,17 @@ const SCREENS = {
       <ul class="people"></ul>
       <div class="opts card">
         <div class="opt"><span id="o1">Rounds</span><div class="seg" role="group" aria-labelledby="o1">${ROUND_OPTIONS.map(n => `<button data-rounds="${n}">${n}</button>`).join('')}</div></div>
-        <div class="opt"><span id="o2">Heat</span><div class="seg" role="group" aria-labelledby="o2">${[1, 2, 3].map(h => `<button data-heat="${h}">${HEAT[h]}</button>`).join('')}</div></div>
       </div>
       <details><summary>How it works</summary><ol><li>Everyone gets the same scenario. Vote red flag or green flag.</li><li>Pick one person and guess how they voted. Get it right for a point.</li><li>Rather not say? Skip. It counts as your vote, but nobody scores off it.</li><li>All votes are revealed at once. Defend yourself.</li></ol></details>
       <a class="link quiet" href="editor.html">Edit the questions</a>
       </section><div class="dock"><button class="btn big" data-act="ready"></button></div>`;
     return { update() {
       put('.net', offline());
-      const ps = G.players(), o = G.state?.opts || { rounds: 8, heat: 3 }, rdy = p => (p.pid === me.pid ? G.amReady : G.state && p.rdy === G.state.key);
+      const ps = G.players(), o = G.state?.opts || { rounds: 8 }, rdy = p => (p.pid === me.pid ? G.amReady : G.state && p.rdy === G.state.key);
       put('.head h2', ps.length > 1 ? `${ps.length} suspects here` : 'Just you so far');
       put('.people', ps.map(p => `<li class="${rdy(p) ? 'ready' : ''} ${p.v ? '' : 'away'}"><button ${p.pid === me.pid ? 'data-act="rename"' : `data-poke="${esc(p.pid)}"`}>${face(p.a)}<b>${esc(p.n)}</b><small>${p.pid === me.pid ? (rdy(p) ? 'You, ready' : 'Tap to edit') : rdy(p) ? 'Ready' : p.v ? 'Not ready' : 'Away'}</small></button></li>`).join('')
         + (ps.length < 2 ? '<li class="empty"><button data-act="share"><i>+</i><b>Invite someone</b><small>It takes two</small></button></li>' : ''));
       $$('[data-rounds]').forEach(b => b.setAttribute('aria-pressed', b.dataset.rounds == o.rounds));
-      $$('[data-heat]').forEach(b => b.setAttribute('aria-pressed', b.dataset.heat == o.heat));
       const n = secs(), b = $('[data-act=ready]'), wait = ps.filter(p => !rdy(p)).length;
       b.classList.toggle('on', G.amReady); b.disabled = !G.state;
       put(b, !G.state ? 'Setting up…' : n != null && G.state.ready.length > 1 ? (G.amReady ? `Starting in ${n}` : `I'm ready <small>starting in ${n}</small>`)
@@ -263,7 +261,6 @@ document.addEventListener('click', e => {
   const b = e.target.closest('button'); if (!b || b.disabled) return;
   const d = b.dataset;
   if (d.rounds) G.emit('opt', { rounds: +d.rounds });
-  if (d.heat) G.emit('opt', { heat: +d.heat });
   if (d.react && Date.now() - lastReact > 180) { lastReact = Date.now(); G.emit('react', { e: d.react }); }
   if (d.poke && d.poke !== me.pid && Date.now() - lastPoke > 1500) { lastPoke = Date.now(); G.emit('poke', { to: d.poke }); toast(`You poked ${esc(G.who(d.poke).n)}`, G.who(d.poke).a); }
   if (d.act === 'share') share();

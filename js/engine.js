@@ -127,7 +127,6 @@ export class Engine {
     if (this.isHost && e.k === 'opt') {
       const o = this.state.opts;
       if (ROUND_OPTIONS.includes(e.rounds)) o.rounds = e.rounds;
-      if ([1, 2, 3].includes(e.heat)) o.heat = e.heat;
       this.publish(); this.onChange();
     }
     if (this.isHost && e.k === 'lobby' && this.state.phase === 'awards') { this.enter('lobby'); this.step(); }
@@ -160,7 +159,7 @@ export class Engine {
   takeOver() {
     const resume = this.state && Date.now() - this.state.at < STALE;
     this.isHost = true; this.answers.clear();
-    if (!resume) { this.state = { opts: { rounds: 8, heat: 3 }, seq: 0 }; this.enter('lobby'); }
+    if (!resume) { this.state = { opts: { rounds: 8 }, seq: 0 }; this.enter('lobby'); }
     this.state.host = this.self(); this.state.term = this.maxTerm + 1; this.maxTerm++;
     this.kind = this.state.kind; this.phaseAt = Date.now();
     this.refreshPool(); this.publish(); this.beat(); this.step(); this.onChange();
@@ -252,7 +251,7 @@ export class Engine {
   nextRound() {
     const st = this.state;
     let seen = []; try { seen = JSON.parse(localStorage.getItem('rf_seen')) || []; } catch { /* first game */ }
-    const q = chooseScenario(this.pool, { heat: st.opts.heat, seen, usedNow: st.used, lastCat: st.scenario?.cat });
+    const q = chooseScenario(this.pool, { seen, usedNow: st.used, lastCat: st.scenario?.cat });
     if (!q) return this.refreshPool();
     this.enter('vote', { round: st.round + 1, scenario: q, used: [...st.used, scenarioId(q)], result: null });
   }

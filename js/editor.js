@@ -1,17 +1,17 @@
 // Question editor. Edits stay in this browser as a draft until "Publish", which commits scenarios.json to GitHub.
-import { CATEGORIES, HEAT, cleanScenarios } from './logic.js';
+import { CATEGORIES, cleanScenarios } from './logic.js';
 import { esc } from './art.js';
 
 const REPO = 'matthewakram/red-flag-or-nah', FILE = 'scenarios.json', API = 'https://api.github.com/repos/' + REPO;
 const $ = q => document.querySelector(q), store = localStorage;
 const read = (k, d) => { try { return JSON.parse(store.getItem(k)) ?? d; } catch { return d; } };
 let base = [], draft = [], filter = '', cat = '', editing = null, busy = false, setup = false;
-let fresh = { text: '', cat: 'dating', heat: 2 };
-const same = (a, b) => a.text === b.text && a.cat === b.cat && a.heat === b.heat;
+let fresh = { text: '', cat: 'dating' };
+const same = (a, b) => a.text === b.text && a.cat === b.cat;
 const added = () => draft.filter(d => !base.some(b => same(b, d))), removed = () => base.filter(b => !draft.some(d => same(b, d)));
 const save = () => (added().length || removed().length ? store.setItem('rf_draft', JSON.stringify({ add: added(), del: removed() })) : store.removeItem('rf_draft'));
 const apply = (list, ch) => [...ch.add.filter(a => !list.some(l => same(l, a))), ...list.filter(l => !ch.del.some(d => same(d, l)))];
-const dump = l => '[\n' + l.map(s => '  ' + JSON.stringify({ text: s.text, cat: s.cat, heat: s.heat })).join(',\n') + '\n]\n';
+const dump = l => '[\n' + l.map(s => '  ' + JSON.stringify({ text: s.text, cat: s.cat })).join(',\n') + '\n]\n';
 
 async function gh(path, opt = {}) {
   const r = await fetch(API + path, { ...opt, cache: 'no-store', headers: { Accept: 'application/vnd.github+json', Authorization: 'Bearer ' + store.getItem('rf_token') } });
@@ -45,8 +45,7 @@ async function publish() {
 }
 
 const fields = s => `<textarea data-f="text" maxlength="180" aria-label="Scenario" placeholder="They still share a Netflix account with their ex…">${esc(s.text)}</textarea>
-  <div class="meta"><select data-f="cat" aria-label="Category">${Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}" ${k === s.cat ? 'selected' : ''}>${v}</option>`).join('')}</select>
-  <div class="seg" role="group" aria-label="Heat">${[1, 2, 3].map(h => `<button type="button" data-h="${h}" aria-pressed="${h === s.heat}">${HEAT[h]}</button>`).join('')}</div></div>`;
+  <div class="meta"><select data-f="cat" aria-label="Category">${Object.entries(CATEGORIES).map(([k, v]) => `<option value="${k}" ${k === s.cat ? 'selected' : ''}>${v}</option>`).join('')}</select></div>`;
 
 function page() {
   $('#app').innerHTML = `<section><div class="top"><a class="link" href="./">Back to the game</a><button class="link" id="key">${store.getItem('rf_token') ? 'Change key' : 'Set up publishing'}</button></div>
@@ -74,14 +73,12 @@ function page() {
 }
 function bind(root, obj) {
   root.querySelector('textarea').oninput = e => { obj.text = e.target.value; };
-  root.querySelector('select').onchange = e => { obj.cat = e.target.value; };
-  root.querySelectorAll('[data-h]').forEach(b => b.onclick = () => { obj.heat = +b.dataset.h; root.querySelectorAll('[data-h]').forEach(x => x.setAttribute('aria-pressed', x === b)); });
-}
+  root.querySelector('select').onchange = e => { obj.cat = e.target.value; };}
 function rows() {
   const f = filter.toLowerCase(), l = draft.filter(d => (!cat || d.cat === cat) && d.text.toLowerCase().includes(f)), nw = new Set(added());
   $('.count').textContent = l.length === draft.length ? `${l.length} questions` : `${l.length} of ${draft.length} questions`;
   $('.qs').innerHTML = l.map(d => { const i = draft.indexOf(d); return editing === d ? `<li class="card panel" data-edit="${i}">${fields(d)}<div class="two"><button class="btn del">Delete</button><button class="btn ink">Done</button></div></li>`
-    : `<li class="${nw.has(d) ? 'new' : ''}"><button data-i="${i}">${esc(d.text)}<small>${CATEGORIES[d.cat]}, ${HEAT[d.heat].toLowerCase()}${nw.has(d) ? ', not published yet' : ''}</small></button></li>`; }).join('') || '<li>Nothing matches. Try another search.</li>';
+    : `<li class="${nw.has(d) ? 'new' : ''}"><button data-i="${i}">${esc(d.text)}<small>${CATEGORIES[d.cat]}${nw.has(d) ? ', not published yet' : ''}</small></button></li>`; }).join('') || '<li>Nothing matches. Try another search.</li>';
   document.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { editing = draft[b.dataset.i]; rows(); });
   const e = $('[data-edit]'); if (!e) return;
   const i = +e.dataset.edit, tmp = { ...draft[i] }; bind(e, tmp);

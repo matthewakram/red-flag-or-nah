@@ -4,7 +4,6 @@ export const CATEGORIES = {
   dating: 'Dating', friends: 'Friends', family: 'Family', money: 'Money', work: 'Work',
   online: 'Online', food: 'Food', petty: 'Petty', morals: 'Morals',
 };
-export const HEAT = { 1: 'Mild', 2: 'Spicy', 3: 'Unhinged' };
 
 export function hash(str) {
   let h = 2166136261;
@@ -21,14 +20,12 @@ export function cleanScenarios(raw) {
   return raw.filter(s => s && typeof s.text === 'string' && s.text.trim()).map(s => ({
     text: s.text.trim().slice(0, 280),
     cat: CATEGORIES[s.cat] ? s.cat : 'petty',
-    heat: [1, 2, 3].includes(s.heat) ? s.heat : 2,
   })).filter(s => !seen.has(s.text) && seen.add(s.text));
 }
 
-/** Random scenario within the heat limit, unseen if possible, and not the same category twice running. */
-export function chooseScenario(pool, { heat = 3, seen = [], usedNow = [], lastCat = null, rnd = Math.random } = {}) {
-  let c = pool.filter(s => s.heat <= heat);
-  if (!c.length) c = pool;
+/** Random scenario, unseen if possible, and not the same category twice running. */
+export function chooseScenario(pool, { seen = [], usedNow = [], lastCat = null, rnd = Math.random } = {}) {
+  let c = pool;
   const narrow = f => { const n = c.filter(f); if (n.length) c = n; };
   const now = new Set(usedNow), old = new Set(seen);
   narrow(s => !now.has(scenarioId(s)));
