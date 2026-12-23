@@ -92,7 +92,7 @@ h3{font-size:18px;font-weight:800;margin-bottom:10px}.minds li{display:flex;alig
 .awards{display:flex;flex-direction:column;gap:20px}.awards h1{font-family:var(--display);font-size:clamp(34px,10.4vw,50px);letter-spacing:-.03em}
 .medals{display:grid;gap:10px}.medals li{display:flex;gap:14px;align-items:center;padding:16px;border-radius:26px;background:var(--blush);color:var(--ink);animation:flip .6s var(--d) var(--out) both;transform-origin:0 50%}
 .medals .stack{flex:0 0 74px;justify-content:center}.medals .stack .face{width:64px}.medals .stack:has(.face+.face) .face{width:46px}.medals .stack .face+.face{margin-left:-15px}.medals .stack:has(.face:nth-child(3)) .face{width:36px}.medals h2{font-family:var(--display);font-size:21px}.medals b{font-size:18px;font-weight:800;overflow-wrap:anywhere}.medals p{font-size:16px;line-height:1.25}
-.aw-mind{background:#FFC93C!important}.aw-menace{background:var(--red)!important;color:#fff!important}.aw-hater{background:var(--ink)!important;color:#fff!important}.aw-green{background:var(--lime)!important}.aw-same{background:var(--pink)!important}.aw-contra{background:#4C8DFF!important}
+.aw-mind{background:#FFE69A!important}.aw-menace{background:var(--red)!important;color:#fff!important}.aw-hater{background:var(--ink)!important;color:#fff!important}.aw-green{background:var(--lime)!important}.aw-same{background:var(--pink)!important}.aw-contra{background:#C6D8FF!important}
 .awards+.dock .btn:not(.on){background:var(--pink)}.awards .scores{background:#00000030}.row{display:flex;justify-content:space-between}
 .gone{display:grid;gap:16px;align-content:center;justify-items:start;--pole:#fff}.gone .flag{width:90px}.gone h1{font-family:var(--display);font-size:34px}
 
